@@ -206,10 +206,55 @@ typing_extensions==4.16.0
 
 ## Install commands that worked
 
-~~
+~~~
 sudo apt-get update && sudo apt-get install -y tmux git python3-venv python3-dev build-essential
 python3 -m venv ~/stock-env
 source ~/stock-env/bin/activate
 pip install --upgrade pip
 pip install torch torchvision transformers psutil nvidia-ml-py onnx onnxscript
+~~~
+- Nsight Systems: NVIDIA Nsight Systems version 2025.1.3.140-251335620677v0
+- Docker from Ubuntu's docker.io package (not preinstalled on the image), plus the NVIDIA Container Toolkit
+
+## VTC environment (~/vtc-env)
+
 ~~
+git clone --depth 1 https://github.com/ADAPT-uiuc/VTC.git ~/VTC
+python3 -m venv ~/vtc-env
+source ~/vtc-env/bin/activate
+pip install --upgrade pip
+pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+pip install numpy
+TORCH_DIR=$(python -c "import torch, os; print(os.path.dirname(torch.__file__))")
+cp "$TORCH_DIR/_inductor/compile_fx.py" "$TORCH_DIR/_inductor/compile_fx.py.orig"
+cp "$TORCH_DIR/_inductor/config.py" "$TORCH_DIR/_inductor/config.py.orig"
+cp ~/VTC/torch/_inductor/compile_fx.py ~/VTC/torch/_inductor/config.py "$TORCH_DIR/_inductor/"
+cp -r ~/VTC/torch/_inductor/vtc "$TORCH_DIR/_inductor/"
+~~
+
+- The torch 2.6.0 wheel reports git version 2236df17 (tag v2.6.0-rc9), not 1eba9b3 as the plan expected. VTC is built on 1eba9b3 (tag v2.6.0), which differs from rc9 only in one documentation file, so the code is identical.
+- The cu124 torch wheel does not install numpy; installed it separately to remove a warning.
+
+## Docker and TensorRT
+
+~~
+sudo apt-get update && sudo apt-get install -y docker.io
+# NVIDIA Container Toolkit (delete these lines if nvidia-ctk was already installed)
+curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dearmor --yes -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+curl -s -L https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list | sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+sudo apt-get update && sudo apt-get install -y nvidia-container-toolkit
+# end of toolkit install
+sudo nvidia-ctk runtime configure --runtime=docker && sudo systemctl restart docker
+sudo groupadd -f docker && sudo usermod -aG docker $USER
+docker pull nvcr.io/nvidia/tensorrt:26.11-py3
+~~
+
+## Versions recorded 2026-12-22
+
+- VTC commit: d0b4a41 Initial VTC release
+- VTC env: torch 2.6.0+cu124 git 2236df1770 triton 3.2.0 numpy 2.2.6
+- Docker version 29.1.3, build 29.1.3-0ubuntu3~22.04.2
+- NVIDIA Container Toolkit CLI version 1.20.2
+- TensorRT container: nvcr.io/nvidia/tensorrt:26.11-py3, TensorRT 11.5.0.61
+- The container runs in CUDA forward-compatibility mode: CUDA 13.5 (driver 620.70.08) on host kernel driver 580.196.07
+- nsys inside the container: /usr/local/cuda/bin/nsys
