@@ -11,3 +11,15 @@
 - Docker was not on the image: installed docker.io and the NVIDIA Container Toolkit.
 - TensorRT container 26.11: TensorRT 11.5.0.61. It runs in CUDA forward-compatibility mode (CUDA 13.5 on host driver 580). nsys is inside the container at /usr/local/cuda/bin/nsys.
 - trtexec day-4 flags: TODO all ok, or list any MISSING.
+
+Day1_memory.py results
+(stock-env) erickliu@week1-t4:~/week1-lab$ python -i day1_memory.py                                    │
+Parameters: 25,557,032 (~97.49 MiB in FP32)                                                            │
+Allocated Memory: 97.73 MiB                                                                            │
+-After inference-                                                                                      │
+Allocated:     110.48 MiB                                                                              │
+Max allocated: 181.95 MiB                                                                              │
+Max reserved:  224.00 MiB                                                                              │
+Free (device): 22103.12 MiB                                                                            │
+Total (device):22563.12 MiB         
+
