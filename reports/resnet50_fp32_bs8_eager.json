@@ -1,0 +1,183 @@
+{
+  "model": "resnet50",
+  "kind": "vision",
+  "dtype": "fp32",
+  "batch_size": 8,
+  "backend": "eager",
+  "torch_version": "2.14.1+cu130",
+  "cuda_version": "13.0",
+  "gpu_name": "NVIDIA L4",
+  "driver_version": "580.196.07",
+  "timestamp": "2026-12-24T00:46:01",
+  "settings": {
+    "warmup": 10,
+    "iters": 50,
+    "profile_iters": 5,
+    "input_shape": [
+      8,
+      3,
+      224,
+      224
+    ]
+  },
+  "latency": {
+    "iters": 50,
+    "median_ms": 7.746,
+    "p90_ms": 7.775
+  },
+  "memory": {
+    "nvidia_smi_device_baseline_mib": 473.8,
+    "rss_before_mib": 521.0,
+    "nvidia_smi_after_cuda_init_mib": 216.0,
+    "parameter_mib": 97.5,
+    "buffer_mib": 0.2,
+    "allocated_after_load_mib": 97.7,
+    "peak_allocated_mib": 190.1,
+    "peak_reserved_mib": 224.0,
+    "nvidia_smi_used_mib": 452.0,
+    "nvidia_smi_method": "per_process",
+    "mem_get_info_free_mib": 22103.1,
+    "mem_get_info_total_mib": 22563.1,
+    "rss_after_mib": 1154.9
+  },
+  "profile": {
+    "profiled_iters": 5,
+    "self_device_ms_per_iter": 6.441,
+    "kernel_ms_per_iter": 6.435,
+    "top_aten_ops": [
+      {
+        "op": "aten::cudnn_convolution",
+        "calls_per_iter": 53.0,
+        "self_device_ms_per_iter": 4.17,
+        "share": 0.6475
+      },
+      {
+        "op": "aten::cudnn_batch_norm",
+        "calls_per_iter": 53.0,
+        "self_device_ms_per_iter": 0.893,
+        "share": 0.1387
+      },
+      {
+        "op": "aten::add_",
+        "calls_per_iter": 16.0,
+        "self_device_ms_per_iter": 0.881,
+        "share": 0.1368
+      },
+      {
+        "op": "aten::clamp_min_",
+        "calls_per_iter": 49.0,
+        "self_device_ms_per_iter": 0.379,
+        "share": 0.0588
+      },
+      {
+        "op": "aten::max_pool2d_with_indices",
+        "calls_per_iter": 1.0,
+        "self_device_ms_per_iter": 0.064,
+        "share": 0.0099
+      },
+      {
+        "op": "aten::addmm",
+        "calls_per_iter": 1.0,
+        "self_device_ms_per_iter": 0.042,
+        "share": 0.0065
+      },
+      {
+        "op": "aten::mean",
+        "calls_per_iter": 1.0,
+        "self_device_ms_per_iter": 0.011,
+        "share": 0.0018
+      },
+      {
+        "op": "aten::conv2d",
+        "calls_per_iter": 53.0,
+        "self_device_ms_per_iter": 0.0,
+        "share": 0.0
+      },
+      {
+        "op": "aten::convolution",
+        "calls_per_iter": 53.0,
+        "self_device_ms_per_iter": 0.0,
+        "share": 0.0
+      },
+      {
+        "op": "aten::_convolution",
+        "calls_per_iter": 53.0,
+        "self_device_ms_per_iter": 0.0,
+        "share": 0.0
+      }
+    ],
+    "top_gpu_kernels": [
+      {
+        "kernel": "sm80_xmma_fprop_implicit_gemm_tf32f32_tf32f32_f32_nhwckrsc_nhwc_tilesize128x128x16_stage4_warpsize2x2x1_g1_tensor16x8x8_execute_kernel__5x_cudnn",
+        "launches_per_iter": 14.0,
+        "ms_per_iter": 0.904,
+        "share": 0.1405
+      },
+      {
+        "kernel": "void cudnn::bn_fw_inf_1C11_kernel_NCHW<float, float, true, 1>(float, float, cudnnTensorStruct, float const*, cudnnTensorStruct, float*, cudnnTensorStruct, float const*, float const*, float const*, float const*, float)",
+        "launches_per_iter": 53.0,
+        "ms_per_iter": 0.893,
+        "share": 0.1388
+      },
+      {
+        "kernel": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+        "launches_per_iter": 16.0,
+        "ms_per_iter": 0.881,
+        "share": 0.1369
+      },
+      {
+        "kernel": "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_256x64_16x4_nn_align4>(cutlass_80_tensorop_s1688gemm_256x64_16x4_nn_align4::Params)",
+        "launches_per_iter": 16.0,
+        "ms_per_iter": 0.869,
+        "share": 0.1351
+      },
+      {
+        "kernel": "void cudnn::engines_precompiled::nchwToNhwcKernel<float, float, float, false, true, (cudnnKernelDataType_t)2>(cudnn::engines_precompiled::nchw2nhwc_params_t<float>, float const*, float*)",
+        "launches_per_iter": 36.0,
+        "ms_per_iter": 0.678,
+        "share": 0.1053
+      },
+      {
+        "kernel": "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_64x64_16x6_nn_align4>(cutlass_80_tensorop_s1688gemm_64x64_16x6_nn_align4::Params)",
+        "launches_per_iter": 12.0,
+        "ms_per_iter": 0.552,
+        "share": 0.0858
+      },
+      {
+        "kernel": "void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_64x64_16x6_nn_align1>(cutlass_80_tensorop_s1688gemm_64x64_16x6_nn_align1::Params)",
+        "launches_per_iter": 5.0,
+        "ms_per_iter": 0.406,
+        "share": 0.0631
+      },
+      {
+        "kernel": "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::launch_clamp_scalar(at::TensorIteratorBase&, c10::Scalar, c10::Scalar, at::native::detail::ClampLimits)::{lambda()#1}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>, false>(int, at::native::(anonymous namespace)::launch_clamp_scalar(at::TensorIteratorBase&, c10::Scalar, c10::Scalar, at::native::detail::ClampLimits)::{lambda()#1}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+        "launches_per_iter": 49.0,
+        "ms_per_iter": 0.379,
+        "share": 0.0589
+      },
+      {
+        "kernel": "sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_tf32f32_tf32f32_f32_nhwckrsc_nhwc_tilesize128x32x64_stage1_warpsize4x1x1_g1_tensor16x8x8_alignc4_execute_kernel__5x_cudnn",
+        "launches_per_iter": 3.0,
+        "ms_per_iter": 0.246,
+        "share": 0.0382
+      },
+      {
+        "kernel": "_5x_cudnn_ampere_scudnn_128x128_relu_small_nn_v1",
+        "launches_per_iter": 1.0,
+        "ms_per_iter": 0.201,
+        "share": 0.0312
+      }
+    ],
+    "distinct_kernels": 18,
+    "memcpy_events_per_iter": 0.0,
+    "memset_events_per_iter": 14.0,
+    "data_movement_share": 0.0
+  },
+  "checks": {
+    "allocated_after_load_vs_weights_pct": 0.03,
+    "allocated_after_load_within_5pct": true,
+    "peak_allocated_le_peak_reserved": true,
+    "peak_reserved_lt_nvidia_smi": true,
+    "nvidia_smi_minus_peak_reserved_mib": 228.0
+  }
+}

@@ -37,6 +37,7 @@ import os
 import re
 import statistics
 import sys
+import time
 
 import psutil
 import torch
@@ -71,27 +72,32 @@ DATA_MOVEMENT_PREFIXES = ("aten::index",)
 def model_bytes(model):
     """Return (parameter_bytes, buffer_bytes) for the model.
 
-    TODO 1: add up numel() * element_size() over model.parameters(), and
+    Add up numel() * element_size() over model.parameters(), and
     separately over model.buffers(). Right after loading, PyTorch's
     memory_allocated() should be within about 5% of the sum of the two.
     """
-    raise NotImplementedError(
-        "TODO 1 in model_bytes(): compute parameter bytes and buffer bytes")
-
+    param_bytes = sum(p.nelement() * p.element_size() for p in model.parameters())
+    buffer_bytes = sum(b.nelement() * b.element_size() for b in model.buffers())
+    return param_bytes, buffer_bytes
 
 def time_iterations(run_once, iters):
     """Call run_once() `iters` times; return a list of latencies in milliseconds.
 
-    TODO 2: GPU work is asynchronous: run_once() returns as soon as the work
+    GPU work is asynchronous: run_once() returns as soon as the work
     is queued, not when the GPU has finished it. For each iteration, call
     torch.cuda.synchronize() before starting the clock (time.perf_counter())
     and again before stopping it.
     Ask yourself: what would you be measuring without the second synchronize?
     """
-    raise NotImplementedError(
-        "TODO 2 in time_iterations(): time each iteration, with a "
-        "synchronize before and after")
-
+    latency_ms = []
+    for _ in range(iters):
+        torch.cuda.synchronize()
+        start = time.perf_counter()
+        run_once()
+        torch.cuda.synchronize()
+        end = time.perf_counter()
+        latency_ms.append((end-start)*1000)
+    return latency_ms
 
 def data_movement_share(op_self_device_us):
     """Return the fraction (0 to 1) of GPU time spent in data-movement ops.
@@ -100,17 +106,23 @@ def data_movement_share(op_self_device_us):
     its self device time in microseconds: the time of the GPU kernels that op
     launched itself, not counting ops it called.
 
-    TODO 3: add up the values for ops named in DATA_MOVEMENT_OPS or starting
+    Add up the values for ops named in DATA_MOVEMENT_OPS or starting
     with a prefix in DATA_MOVEMENT_PREFIXES, and divide by the sum of all the
     values. Return 0.0 if that sum is 0.
     Ask yourself: aten::clone calls aten::copy_. Why does using self time,
     rather than total time, keep that copy kernel from being counted twice?
     """
-    raise NotImplementedError(
-        "TODO 3 in data_movement_share(): divide data-movement self device "
-        "time by total self device time")
+    total = sum(op_self_device_us.values())
+    if total == 0:
+        return 0.0
+    
+    movement_sum = 0
+    for op_name, us in op_self_device_us.items():
+        if (op_name in DATA_MOVEMENT_OPS) or any(op_name.startswith(prefix) for prefix in DATA_MOVEMENT_PREFIXES):
+            movement_sum += us
 
-
+    return movement_sum/total
+    
 # ---------------------------------------------------------------------------
 # Memory readings
 # ---------------------------------------------------------------------------

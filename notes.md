@@ -23,3 +23,32 @@ Max reserved:  224.00 MiB                                                       
 Free (device): 22103.12 MiB                                                                            │
 Total (device):22563.12 MiB         
 
+
+## Day 2: ResNet50, fp32, batch 8 (measure.py)
+
+Full output: logs/resnet50_fp32_bs8_eager.txt. Report: reports/resnet50_fp32_bs8_eager.json
+
+~~~
+resnet50  fp32  batch 8  eager  on NVIDIA L4
+  latency: median 7.746 ms, p90 7.775 ms over 50 iters
+  weights: 97.5 MiB parameters + 0.2 MiB buffers; allocated after load: 97.7 MiB
+  peak allocated 190.1 MiB, peak reserved 224.0 MiB, nvidia-smi 452.0 MiB (per_process)
+  18 distinct kernels, 0.0 memcpy events per iter, data-movement share 0.0%
+  top GPU kernels (ms per iter):
+        0.904  sm80_xmma_fprop_implicit_gemm_tf32f32_tf32f32_f32_nhwckrsc_nhwc_tilesize128x128x16_stage4_warpsize2x
+        0.893  void cudnn::bn_fw_inf_1C11_kernel_NCHW<float, float, true, 1>(float, float, cudnnTensorStruct, float
+        0.881  void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<cha
+        0.869  void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_256x64_16x4_nn_align4>(cutlass_80_tensorop_s1688
+        0.678  void cudnn::engines_precompiled::nchwToNhwcKernel<float, float, float, false, true, (cudnnKernelData
+        0.552  void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_64x64_16x6_nn_align4>(cutlass_80_tensorop_s1688g
+        0.406  void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_64x64_16x6_nn_align1>(cutlass_80_tensorop_s1688g
+        0.379  void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::launch_clamp_sc
+        0.246  sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_tf32f32_tf32f32_f32_nhwckrsc_nhwc_tilesize128x32x64_st
+        0.201  _5x_cudnn_ampere_scudnn_128x128_relu_small_nn_v1
+  check allocated_after_load_vs_weights_pct: 0.03
+  check allocated_after_load_within_5pct: True
+  check peak_allocated_le_peak_reserved: True
+  check peak_reserved_lt_nvidia_smi: True
+  check nvidia_smi_minus_peak_reserved_mib: 228.0
+Report written to reports/resnet50_fp32_bs8_eager.json
+~~~

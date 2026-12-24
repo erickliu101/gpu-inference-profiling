@@ -1,0 +1,6 @@
+trace*.json
+*.nsys-rep
+*.sqlite
+*.onnx
+*.onnx.data
+*.plan
